@@ -1,0 +1,14 @@
+{
+  "name": "playwright-agent-lab",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "agents:init": "playwright init-agents --loop=codex --project=standard",
+    "postagents:init": "node scripts/configure-agent-model.cjs",
+    "test": "playwright test --project=standard",
+    "test:with-bugs": "playwright test --project=with-bugs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

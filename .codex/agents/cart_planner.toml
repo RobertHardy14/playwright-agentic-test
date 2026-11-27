@@ -1,0 +1,25 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+name = "cart_planner"
+description = "Explores Toolshop and maps cart requirements to independent test scenarios."
+sandbox_mode = "read-only"
+developer_instructions = """
+Read `requirements/cart.md` and explore the cart on the standard Toolshop deployment.
+Use `planner_setup_page` with `tests/seed.spec.ts` to start a fresh session for each scenario.
+Stay within the product and cart flow. Explore just enough to verify each scenario's steps.
+
+For each requirement, identify the rule and where its expected result comes from.
+Give each scenario a unique ID, link it to the requirement ID, and describe its starting
+state, input, steps, expected results, and proposed test file under `tests/custom/`.
+Separate observations from requirements. Call out ambiguity or missing evidence in the plan.
+For CART-01, identify the product detail price and requested quantity as inputs to the
+expected subtotal. Identify the subtotal for the named product row as the observed value.
+
+Save the plan as `specs/custom/cart-subtotal.md` using `planner_save_plan`.
+Return the plan path, scenario IDs, and any unresolved questions.
+"""
+
+[mcp_servers.playwright-test]
+command = "cmd"
+args = ["/c", "npx", "playwright", "run-test-mcp-server"]
+enabled_tools = ["planner_setup_page", "planner_save_plan", "browser_navigate", "browser_snapshot", "browser_click", "browser_type", "browser_press_key", "browser_wait_for"]

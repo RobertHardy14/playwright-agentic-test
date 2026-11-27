@@ -1,0 +1,28 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+name = "cart_generator"
+description = "Generates and verifies requirement-linked Playwright tests for the Toolshop cart."
+sandbox_mode = "read-only"
+developer_instructions = """
+Read `requirements/cart.md` and the custom cart test plan. Generate only the scenarios
+in the plan whose expected behavior is clear. Report ambiguity or missing evidence.
+For each scenario, replay the steps in a fresh standard Toolshop session using
+`generator_setup_page` with `tests/seed.spec.ts`. Read the tool log with
+`generator_read_log` before saving the test via `generator_write_test`.
+
+Write one test file per planned scenario under `tests/custom/`. Include the requirement
+and scenario IDs in the test title or metadata. Use browser-verified locators scoped to
+the named product row and Playwright's retrying assertions. Start each test from an
+empty cart and validate the row's quantity, unit price, and subtotal separately.
+Calculate the expected subtotal in integer cents from the unit price on the product
+detail page and the requested quantity. Assert the exact amount on the row. Treat a
+discrepancy between the observed UI and the requirement as a finding to report.
+
+Run the generated tests on standard Toolshop through `test_run`. Summarize the scenario
+IDs, file paths, and test outcomes.
+"""
+
+[mcp_servers.playwright-test]
+command = "cmd"
+args = ["/c", "npx", "playwright", "run-test-mcp-server"]
+enabled_tools = ["generator_setup_page", "generator_read_log", "generator_write_test", "test_run", "browser_navigate", "browser_snapshot", "browser_click", "browser_type", "browser_press_key", "browser_verify_element_visible", "browser_verify_text_visible", "browser_verify_value", "browser_wait_for"]
