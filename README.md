@@ -35,4 +35,4 @@ If your environment requires a browser proxy, set `TOOLSHOP_PROXY_SERVER` to you
 - [Cart Generator](.codex/agents/cart_generator.toml) replays each scenario, adds requirement traceability to its test, and verifies quantity, unit price, and subtotal independently.
 - [Cart Healer](.codex/agents/cart_triage.toml) classifies failures, verifies test repairs in an isolated copy, and reports product defects with the original assertions active.
 
-All three use GPT-6.2 Sol with `low` reasoning. The custom Healer is ready for a subsequent comparison using the same failing inputs as the official Healer.
+All three use GPT-6.2 Sol with `low` reasoning. The [CART-01 run summary](evidence/official/run-summary.md#custom-agent-comparison) records the custom comparison against the official baseline.
