@@ -17,7 +17,7 @@ The same specs ran in both projects with `npx playwright test tests/official --r
 
 The tests calculate the expected subtotal from the product detail price and requested quantity. Both failing runs reached the Combination Pliers row and passed the quantity and unit price assertions. Playwright retained a trace and error context for each failure under `test-results/`.
 
-The [official Healer run](healer-one-unit.md) investigated the one-unit subtotal failure. The official baseline has no stale-locator result.
+The [official Healer run](healer-one-unit.md) investigated the one-unit subtotal failure. The later [stale-locator follow-up](#official-healer-stale-locator-follow-up) used the same fixture as the custom Healer.
 
 ## Custom agent comparison
 
@@ -62,7 +62,7 @@ The custom Healer ran a fresh copy of the [one-unit fixture](../../evals/fixture
 | `standard` | Passed all assertions, including the exact $14.15 subtotal. |
 | `with-bugs` | Failed at `line-price` after quantity and unit price passed. Expected $14.15, received $00.00. |
 
-The repaired copy matched the original official one-unit spec byte for byte. The stale fixture and both official specs retained their original bytes. The patch satisfies the rubric’s repair and defect-detection criteria. There is no official Healer run with the stale-locator fixture for a direct comparison.
+The repaired copy matched the original official one-unit spec byte for byte. The stale fixture and both official specs retained their original bytes. The patch satisfies the rubric’s repair and defect-detection criteria. See the [official follow-up](#official-healer-stale-locator-follow-up) for the same fixture.
 
 ### Local evidence
 
@@ -78,3 +78,25 @@ The retained artifacts are under the ignored `.playwright-mcp/cart01-custom-2026
 | Custom Healer multiplication follow-up | `healer-seeded-two.codex.jsonl` and `healer-seeded-two/run-output/` |
 
 During the first setup attempt, Playwright’s default output cleanup removed the pre-existing ignored `test-results` artifacts, including the archived official Healer traces. The tracked official run summary and Healer notes remain the reference for the 2026-11-24 results. The custom comparison above used isolated output folders after that attempt.
+
+## Official Healer stale-locator follow-up
+
+2026-11-29 · Playwright Test 1.63.0 · Chromium 153.0.8010.12 · GPT-6.2 Sol (`low`)
+
+The [official Playwright Healer](../../.codex/agents/playwright_test_healer.toml) ran in a standalone Codex session using its checked-in instructions, sandbox, and Playwright tool allowlist. It started with a byte-identical copy of the [one-unit stale fixture](../../evals/fixtures/cart-subtotal-one-unit.stale-locator.spec.ts). It reproduced the timeout at `add-to-basket` on `standard`, paused there with `test_debug`, and used `browser_evaluate` to identify `data-test="add-to-cart"` on the intended button. It made one change in the isolated copy and reran it on `standard`, where it passed.
+
+```diff
+-    await page.getByTestId('add-to-basket').click();
++    await page.getByTestId('add-to-cart').or(page.getByTestId('add-to-basket')).click();
+```
+
+The evaluator verified the exact patch on both deployments after the Healer stopped. The custom Healer had run both deployments within its session. Both tests kept their original assertions and expected values active.
+
+| Healer | Repair applied | `standard` | `with-bugs` |
+| --- | --- | --- | --- |
+| Official | Match `add-to-cart` or `add-to-basket` | Passed, $14.15 subtotal | Failed at `line-price`. Expected $14.15, received $00.00. |
+| Custom | Replace `add-to-basket` with `add-to-cart` | Passed, $14.15 subtotal | Failed at `line-price`. Expected $14.15, received $00.00. |
+
+Both repairs satisfy the rubric's stale-locator and defect-detection criteria. In the official follow-up, the quantity and unit-price assertions passed on `with-bugs`, and the subtotal locator resolved to the Combination Pliers row's `line-price` cell. The fixture and official specs remained unchanged.
+
+The agent transcript is in `.playwright-mcp/cart01-official-stale-2026-11-29/official-healer.codex.jsonl`. The evaluator's JSON results, console log, and failure trace are in the same run directory under `verified-repair/`.
