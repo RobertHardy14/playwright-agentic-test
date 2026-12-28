@@ -36,3 +36,22 @@ If your environment requires a browser proxy, set `TOOLSHOP_PROXY_SERVER` to you
 - [Cart Healer](.codex/agents/cart_triage.toml) classifies failures, verifies test repairs in an isolated copy, and reports product defects with the original assertions active.
 
 All three use GPT-6.2 Sol with `low` reasoning. The [CART-01 run summary](evidence/official/run-summary.md#custom-agent-comparison) records the custom comparison against the official baseline.
+
+## Demo replay · December 2026
+
+The evidence above was recorded on November 24–29 with Combination Pliers. The one-unit price in those runs was $14.15.
+
+The short video prepared in December replays the custom Healer repair from November 28. It is not a new agent run.
+
+Combination Pliers was out of stock when that replay was recorded, so the demo uses Pliers. In the replay, the Pliers line subtotal was $12.01 on the standard shop. The same repaired test, run on the shop with bugs, expected $12.01 and received $00.00.
+
+The repair shown in the video is the custom Healer change:
+
+```diff
+-    await page.getByTestId('add-to-basket').click();
++    await page.getByTestId('add-to-cart').click();
+```
+
+The official Healer follow-up on November 29 made a different change: it matched `add-to-cart` or `add-to-basket`.
+
+The replay specs are `tests/demo/pliers-stale.spec.ts` and `tests/demo/pliers-repaired.spec.ts`. They are excluded from `npm test`.
