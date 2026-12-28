@@ -4,6 +4,7 @@ const proxyServer = process.env.TOOLSHOP_PROXY_SERVER;
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['**/demo/**'],
   workers: 1,
   reporter: 'list',
   use: {
